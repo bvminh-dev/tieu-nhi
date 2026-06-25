@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Rác hệ điều hành (liên quan BUG-001 i-001 — đừng để lọt vào asset .claude)
+.DS_Store
+Thumbs.db
+
+# Artifact runtime của tieu-nhi (sinh khi self-hosting/chạy init lên chính repo)
+# LƯU Ý: KHÔNG ignore cả .claude/ — đó là asset phát hành phải commit.
+.claude/.tieu-nhi.json
+.claude/.tieu-nhi-backup/
+*.tieu-nhi-tmp
+
+# Output đóng gói / publish
+*.tgz
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage (nếu bật node --test --experimental-test-coverage)
+coverage/
+
+# Biến môi trường
+.env
+.env.local
+
+# Editor
+.idea/
+*.swp

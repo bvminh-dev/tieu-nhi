@@ -1,0 +1,30 @@
+{
+  "name": "tieu-nhi",
+  "version": "0.1.0",
+  "description": "Bộ cài pipeline tài liệu-trước (skills + lệnh tn-*) cho Claude Code — scaffold .claude/ + chèn block CLAUDE.md vào dự án đích qua npx.",
+  "bin": {
+    "tieu-nhi": "bin/cli.js"
+  },
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "assets",
+    ".claude",
+    "CLAUDE.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude-code",
+    "scaffolder",
+    "documentation-first",
+    "tieu-nhi"
+  ],
+  "license": "MIT"
+}

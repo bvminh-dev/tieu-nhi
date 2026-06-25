@@ -31,4 +31,4 @@ Test case mô tả **bằng lời** (Bước/Dữ liệu vào/Kết quả mong �
 
 > `/tn-review` append vào đây mỗi khi phát hiện bug — 1 dòng rule rút kinh nghiệm để lần sau không lặp lại (kèm `(i-NNN)`).
 
-_(chưa có rule)_
+- Khi quét thư mục để copy/phân phối file, LUÔN có ignore-list (`.DS_Store`, `Thumbs.db`, artifact runtime như `.tieu-nhi.json`/`.tieu-nhi-backup`) — đừng giả định thư mục nguồn "sạch", nhất là trên macOS và khi self-hosting (i-001).
