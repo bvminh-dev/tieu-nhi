@@ -80,7 +80,7 @@ Security · Performance Efficiency · Reliability · Availability · Scalability
 ## F. C4 Model & ADR (trình bày + ra quyết định)
 
 - **C4 Model**: mô tả kiến trúc theo 4 mức — **Context → Container → Component → Code**. Dùng cho mục *Tóm Tắt Kiến Trúc* và *Application Architecture* (#12).
-- **ADR (#27)**: mỗi quyết định ghi `Decision / Reason / Alternative / Trade-Off / Consequence`. Đánh số ADR-001, ADR-002…
+- **ADR (#27)**: mỗi quyết định ghi `Decision / Reason / Alternative / Trade-Off / Consequence`. ID ADR = `ADR-<yyyyMMddHHmmss>` (timestamp tới giây, vd `ADR-20260706143022`) để **duy nhất khi ADR từ nhiều branch/integration cascade lên `main/sad.md`** — KHÔNG đánh số tuần tự ADR-001/002 (dễ trùng khi merge). Có thể kèm slug: `ADR-<yyyyMMddHHmmss>-<chu-de>`.
 
 ---
 

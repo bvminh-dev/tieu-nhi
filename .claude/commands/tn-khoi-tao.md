@@ -45,19 +45,19 @@ In tóm tắt: số tính năng phát hiện + slug, danh sách file `.spec/` đ
   main/                # trạng thái hợp nhất, hiện hành — copy .spec/main là clone tri thức hệ thống
     feature-index.md · sad.md · security.md · live-spec.md
     feature/<slug>/{frd,tech,security,test,report,live-spec}.md
-  integration/         # mỗi thay đổi = 1 thư mục i-NNN (delta, BẤT BIẾN sau approved)
+  integration/         # mỗi thay đổi = 1 thư mục <id> = i-<yyyyMMddHHmmss>-<slug> (delta, BẤT BIẾN sau approved)
     registry.md · CONVENTION.md (file này)
-    i-NNN/{frd,tech,security,test,plan,report,live-spec,bugfix}.md
+    <id>/{frd,tech,security,test,plan,report,live-spec,bugfix}.md
 
 ## 2. Khái niệm
-- i-NNN = một thay đổi/yêu cầu; tài liệu trong i-NNN là DELTA, không sửa sau khi approved.
+- <id> = ID một thay đổi/yêu cầu, dạng `i-<yyyyMMddHHmmss>-<slug>` (xem mục 8); tài liệu trong <id> là DELTA, không sửa sau khi approved.
 - main/ = trạng thái hợp nhất hiện hành — đọc để biết "hệ thống đang có gì".
-- cascade = sau khi ghi delta ở i-NNN thì MERGE lên main/ (mục 5).
-- <slug> = kebab-case không dấu, ổn định. Một i-NNN gắn đúng 1 tính năng.
+- cascade = sau khi ghi delta ở <id> thì MERGE lên main/ (mục 5).
+- <slug> = kebab-case không dấu, ổn định. Một <id> gắn đúng 1 tính năng.
 
 ## 3. Frontmatter bắt buộc (frd/tech/security/test/plan/report)
 ---
-integration: i-001
+integration: <id>
 feature: <slug>
 stage: frd          # frd|tech|security|test|plan|report
 status: draft       # draft | needs-clarification | approved   (baseline cho i-000)
@@ -67,16 +67,16 @@ updated: YYYY-MM-DD
 
 ## 4. Gate
 Thứ tự: [khoi-tao(0, brownfield)] -> yeu-cau(frd) -> thiet-ke(tech) -> bao-mat(security) -> kiem-thu(test) -> ke-hoach(plan) -> code -> bao-cao(report) -> review.
-- Trước mỗi bước, đọc doc của bước NGAY TRƯỚC trong cùng i-NNN.
+- Trước mỗi bước, đọc doc của bước NGAY TRƯỚC trong cùng <id>.
 - Nếu upstream status != approved HOẶC open_questions > 0 -> DỪNG: in câu hỏi/việc thiếu, yêu cầu người dùng giải quyết hoặc chấp nhận giả định tường minh. KHÔNG tự đi tiếp.
-- GATE CỨNG /tn-code: chặn nếu BẤT KỲ doc nào trong {frd,tech,security,test,plan} của i-NNN chưa approved hoặc open_questions > 0.
+- GATE CỨNG /tn-code: chặn nếu BẤT KỲ doc nào trong {frd,tech,security,test,plan} của <id> chưa approved hoặc open_questions > 0.
 
 ## 5. Cascade = MERGE (không ghi đè mù, không append mù)
 1. File main đích chưa có -> tạo từ delta (giữ đúng section & thứ tự template).
-2. Đã có -> MERGE: cập nhật section đổi; thêm mục mới; nội dung bị thay thế thì sửa và ghi chú "> [i-NNN] thay thế: ..." nếu quan trọng.
+2. Đã có -> MERGE: cập nhật section đổi; thêm mục mới; nội dung bị thay thế thì sửa và ghi chú "> [<id>] thay thế: ..." nếu quan trọng.
 3. Giữ nguyên bộ section & thứ tự template skill tương ứng.
-4. Mục/hàng quan trọng gắn dấu vết nguồn "(i-NNN)".
-5. i-NNN BẤT BIẾN — chỉ sửa bản hợp nhất ở main.
+4. Mục/hàng quan trọng gắn dấu vết nguồn "(<id>)".
+5. <id> BẤT BIẾN — chỉ sửa bản hợp nhất ở main.
 Bản đồ:
 - frd -> main/feature/<slug>/frd.md + cập nhật main/feature-index.md
 - tech -> main/feature/<slug>/tech.md + main/sad.md
@@ -84,10 +84,10 @@ Bản đồ:
 - test -> main/feature/<slug>/test.md
 - report -> main/feature/<slug>/report.md
 - live-spec -> main/feature/<slug>/live-spec.md + main/live-spec.md (rút gọn)
-- plan -> KHÔNG cascade (chỉ ở i-NNN)
+- plan -> KHÔNG cascade (chỉ ở <id>)
 
 ## 6. live-spec.md — nhật ký as-built (append xuống cuối)
-## [YYYY-MM-DD] /tn-<lệnh> (i-NNN)
+## [YYYY-MM-DD] /tn-<lệnh> (<id>)
 - Skill dùng: ...
 - Việc đã làm: ...
 - Quyết định/giả định: ...
@@ -100,9 +100,11 @@ Bản đồ:
 - Test case mô tả bằng lời: Bước / Dữ liệu vào / Kết quả mong đợi. KHÔNG sinh code Playwright/Cypress.
 - Back-prop: /tn-code tạo/đổi locator khác đề xuất -> cập nhật ngược test.md (+ cascade).
 
-## 8. Registry & đánh số
-Bảng registry.md: | i-NNN | tính năng | loại | frd | tech | security | test | plan | code | report | review | ngày |
-- i-NNN tăng dần, zero-pad 3 số. i-000 = baseline brownfield (nếu có). i kế = max + 1.
+## 8. Registry & ID integration
+Bảng registry.md: | ID | tính năng | loại | frd | tech | security | test | plan | code | report | review | ngày |
+- ID integration = `i-<yyyyMMddHHmmss>-<slug>` (timestamp tới giây theo giờ máy: `date +%Y%m%d%H%M%S`, + slug tính năng), vd `i-20260706143022-cai-dat-thu-vien`. Sinh 1 lần lúc tạo integration, BẤT BIẾN.
+- Timestamp tới giây ⇒ ID **duy nhất kể cả khi phát triển song song trên nhiều branch**; KHÔNG dùng số thứ tự tăng dần (tránh trùng số khi merge/cascade lên main).
+- `i-000` = mã DÀNH RIÊNG cho baseline brownfield (nếu có), không có thư mục delta. ID cũ dạng `i-001…` tạo trước khi đổi quy ước vẫn giữ nguyên (bất biến).
 - Mỗi lệnh cập nhật ô stage tương ứng (vd: draft/approved/done).
 
 ## 9. Mức rủi ro
@@ -114,6 +116,6 @@ CRITICAL | HIGH | MEDIUM | LOW (theo thang từng skill). Mục không phát hi�
 ```markdown
 # Registry — Sổ đăng ký thay đổi (.spec/integration)
 
-| i-NNN | Tính năng (slug) | Loại | frd | tech | security | test | plan | code | report | review | Ngày |
+| ID | Tính năng (slug) | Loại | frd | tech | security | test | plan | code | report | review | Ngày |
 |-------|------------------|------|-----|------|----------|------|------|------|--------|--------|------|
 ```

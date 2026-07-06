@@ -1,18 +1,18 @@
 ---
 description: "Bước 7 (Run test + Report): chạy unit/functional/e2e, so expected vs actual, ghi report.md"
-argument-hint: "[i-NNN]"
+argument-hint: "[<id>]"
 ---
 
 Bạn đang chạy **`/tn-bao-cao`** — bước 7 (Chạy test + Báo cáo) của pipeline tài liệu-trước.
 
-Integration: **$ARGUMENTS**. Nếu rỗng → đọc `.spec/integration/registry.md`, chọn i-NNN gần nhất đã `code` nhưng chưa `report`; nếu mơ hồ, hỏi người dùng.
+Integration: **$ARGUMENTS**. Nếu rỗng → đọc `.spec/integration/registry.md`, chọn <id> gần nhất đã `code` nhưng chưa `report`; nếu mơ hồ, hỏi người dùng.
 
 ## 0. Chuẩn bị
 - Lấy ngày: `date +%F` (Bash). Đọc `.spec/integration/CONVENTION.md` và tuân thủ.
-- Đọc `<slug>` (feature) từ frontmatter doc i-NNN.
+- Đọc `<slug>` (feature) từ frontmatter doc <id>.
 
 ## 1. Gate
-- Kiểm tra `registry.md` ô `code` của i-NNN là `done`/`partial`. Nếu chưa code → **DỪNG**, nhắc chạy `/tn-code i-NNN` trước.
+- Kiểm tra `registry.md` ô `code` của <id> là `done`/`partial`. Nếu chưa code → **DỪNG**, nhắc chạy `/tn-code <id>` trước.
 
 ## 2. Chạy test + đánh giá
 - Dùng skill **`chay-kiem-thu`** (gọi qua công cụ Skill). Theo đúng quy trình:
@@ -22,8 +22,8 @@ Integration: **$ARGUMENTS**. Nếu rỗng → đọc `.spec/integration/registry
 - **Trung thực:** chưa chạy được → đánh `BLOCKED` + lý do, KHÔNG báo `PASS` giả.
 
 ## 3. Ghi `report.md` + cascade
-- Ghi `.spec/integration/i-NNN/report.md` theo `templates/report-template.md` của skill `chay-kiem-thu` (frontmatter `stage: report`).
+- Ghi `.spec/integration/<id>/report.md` theo `templates/report-template.md` của skill `chay-kiem-thu` (frontmatter `stage: report`).
 - Nếu phát hiện locator thực tế khác `test.md` → ghi mục back-prop và **cập nhật ngược** `test.md` (+ cascade) như CONVENTION mục 7.
 - Cascade (MERGE, mục 5): `report.md` → `.spec/main/feature/<slug>/report.md`.
-- Append `live-spec.md` (i-NNN/ và .spec/main/): số PASS/FAIL/BLOCKED, defect chính. Cập nhật `registry.md` ô `report`.
-- Báo người dùng: tóm tắt PASS/FAIL/BLOCKED, defect mức cao, và bước kế `/tn-review i-NNN`.
+- Append `live-spec.md` (<id>/ và .spec/main/): số PASS/FAIL/BLOCKED, defect chính. Cập nhật `registry.md` ô `report`.
+- Báo người dùng: tóm tắt PASS/FAIL/BLOCKED, defect mức cao, và bước kế `/tn-review <id>`.

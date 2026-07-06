@@ -22,7 +22,7 @@ ghi rõ `CHƯA CHẠY ĐƯỢC` + lý do, tuyệt đối không tô hồng.
 
 ## Khi nào dùng skill này
 
-Sau khi code một thay đổi (i-NNN) đã xong, cần: chạy test có sẵn, đánh giá test case từ
+Sau khi code một thay đổi (<id>) đã xong, cần: chạy test có sẵn, đánh giá test case từ
 `test.md`, đối chiếu expected vs actual, ghi nhận defect, và sinh `report.md`. Đầu vào chính
 là `test.md` (thiết kế test + bảng E2E Locators) và codebase thực tế.
 

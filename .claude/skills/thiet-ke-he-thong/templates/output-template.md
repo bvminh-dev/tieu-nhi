@@ -95,7 +95,7 @@ Trình bày kết quả theo **đúng 28 mục dưới đây, đúng thứ tự*
 # ADR Recommendations
 | ID | Decision | Reason | Alternative | Trade-Off | Consequence |
 |----|----------|--------|-------------|-----------|-------------|
-| ADR-001 | | | | | |
+| ADR-<yyyyMMddHHmmss> | | | | | |
 
 # Quality Attribute Assessment
 | Thuộc tính (ISO 25010) | Đánh giá | Kịch bản chất lượng | Mức rủi ro |

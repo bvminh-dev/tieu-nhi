@@ -3,7 +3,7 @@
 ## Pipeline tài liệu-trước (documentation-first)
 
 Dự án theo quy trình **tài liệu là tài sản chính, code là bước cuối**. Mọi tài liệu nằm trong
-`.spec/`. Mỗi yêu cầu/thay đổi = 1 "integration" `i-NNN` (delta, bất biến sau khi approved);
+`.spec/`. Mỗi yêu cầu/thay đổi = 1 "integration" `<id>` = `i-<yyyyMMddHHmmss>-<slug>` (delta, bất biến sau khi approved);
 `.spec/main/` là trạng thái hợp nhất hiện hành — **copy `.spec/main/` là clone được tri thức hệ thống**.
 
 **Luật sắt:**
@@ -19,16 +19,19 @@ Dự án theo quy trình **tài liệu là tài sản chính, code là bước c
 | 1 | `/tn-yeu-cau` | `phan-tich-nghiep-vu` | `frd.md` (hỏi làm rõ trước khi chốt) |
 | 2 | `/tn-thiet-ke` | `thiet-ke-he-thong` | `tech.md` → `sad.md` |
 | 3 | `/tn-bao-mat` | `bao-mat-he-thong` | `security.md` |
-| 4 | `/tn-kiem-thu` | `kiem-thu-phan-mem` | `test.md` (+ bảng E2E Locators, mô tả bằng lời) |
+| 4 | `/tn-kiem-thu` | `kiem-thu-phan-mem` | `test.md` (test design: condition/scenario/case + E2E Locators, mô tả bằng lời) |
+| 4b | `/tn-sinh-test` | `sinh-test-cases` | phân tầng **Unit/Functional/E2E** + ma trận truy vết (append vào `test.md`) |
 | 5 | `/tn-ke-hoach` | (tổng hợp) | `plan.md` (task + phụ thuộc + tiêu chí Done) |
 | 6 | `/tn-code` | (hiện thực) | code + back-prop locator |
 | 7 | `/tn-bao-cao` | `chay-kiem-thu` | `report.md` (chạy thật, expected vs actual) |
 | 8 | `/tn-review` | `review-code` | review; bug → `bugfix.md` + rule (mục dưới) → sửa sau |
 
-Test case mô tả **bằng lời** (Bước/Dữ liệu vào/Kết quả mong đợi); e2e dùng `data-testid`, **không sinh code Playwright/Cypress**.
+Test case mô tả **bằng lời** (Bước/Dữ liệu vào/Kết quả mong đợi); e2e dùng `data-testid`, **không sinh code Playwright/Cypress**. Bước 4 thiết kế test (condition/scenario/case + Locators); bước 4b phân rã thành **3 tầng test pyramid** (Unit nhiều → Functional vừa → E2E ít) kèm ma trận truy vết về FRD (chỉ chạy khi `test.md` đã `approved`).
+
+`<id>` = ID integration dạng `i-<yyyyMMddHHmmss>-<slug>` (timestamp tới giây ⇒ duy nhất kể cả khi làm song song nhiều branch); chi tiết ở `.spec/integration/CONVENTION.md` mục 8.
 
 ## Rules / Bài học kinh nghiệm
 
-> `/tn-review` append vào đây mỗi khi phát hiện bug — 1 dòng rule rút kinh nghiệm để lần sau không lặp lại (kèm `(i-NNN)`).
+> `/tn-review` append vào đây mỗi khi phát hiện bug — 1 dòng rule rút kinh nghiệm để lần sau không lặp lại (kèm `(<id>)`).
 
 - Khi quét thư mục để copy/phân phối file, LUÔN có ignore-list (`.DS_Store`, `Thumbs.db`, artifact runtime như `.tieu-nhi.json`/`.tieu-nhi-backup`) — đừng giả định thư mục nguồn "sạch", nhất là trên macOS và khi self-hosting (i-001).

@@ -7,7 +7,7 @@ Frontmatter bắt buộc (theo CONVENTION mục 3, `stage: report`):
 
 ```yaml
 ---
-integration: i-NNN
+integration: <id>
 feature: <ten-tinh-nang>
 stage: report
 status: draft

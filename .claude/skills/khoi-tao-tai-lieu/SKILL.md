@@ -13,7 +13,7 @@ CRM, SaaS, Multi-Tenant, Workflow, IAM đang vận hành để dựng lại tài
 
 > **Nhiệm vụ:** với một codebase ĐÃ TỒN TẠI, tạo bộ tài liệu `.spec/` phản ánh **hệ thống
 > hiện tại đang là gì** (không phải thay đổi mới), để pipeline tài liệu-trước có một `main/`
-> baseline thật mà các thay đổi sau (i-001, i-002...) cascade lên.
+> baseline thật mà các integration sau (mỗi cái 1 `<id>` = `i-<yyyyMMddHHmmss>-<slug>`) cascade lên.
 
 Luôn bám **bằng chứng từ code**: mọi phát biểu phải gắn `path` (và line khi cần). Không bịa
 tính năng không có trong code. Điều chưa chắc → đưa vào *Open Questions*, không khẳng định bừa.
@@ -60,7 +60,7 @@ KHÔNG dùng skill này (pipeline tiến sẽ tự bootstrap `.spec/` rỗng).
 - **Mô tả hệ thống ĐANG là, không phải nên là.** Khuyến nghị cải tiến để vào *Open Questions*
   hoặc *Recommendations*, không trộn vào phần mô tả hiện trạng.
 - **Bằng chứng > phỏng đoán.** Mỗi phát biểu quan trọng gắn `path`. Suy đoán → đánh dấu rõ.
-- **Gọn nhưng đủ để cascade.** Giữ đúng bộ section của template skill tương ứng để các i-NNN
+- **Gọn nhưng đủ để cascade.** Giữ đúng bộ section của template skill tương ứng để các <id>
   sau merge được sạch sẽ.
 - **Không sửa code, không chạy lệnh thay đổi hệ thống** — chỉ đọc & viết tài liệu `.spec/`.
 
