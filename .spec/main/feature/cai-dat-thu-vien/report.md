@@ -111,3 +111,42 @@ CLI không có UI nên không dùng `data-testid`. Neo thực thi = exit code + 
   3. `[LOW]` CI matrix Node 16 + 18 + 20 (đóng TC-20).
   4. `[LOW]` Cân nhắc tối ưu skip-backup khi trùng nội dung (TC-21) + cờ `--no-backup`.
 - **Liên kết ngược:** thiết kế test `test.md`; task & tiêu chí Done `plan.md` (T12 coverage). Các điểm trên chuyển `/tn-review` xem xét.
+
+
+---
+
+# Kết quả kiểm thử PV2 — seed CONVENTION một nguồn · (i-20260905132658-kiem-tra-nhat-quan)
+
+> Báo cáo đầy đủ ở `main/feature/kiem-tra-nhat-quan/report.md`.
+
+**Unit (`npm test`)** — tất cả PASS:
+
+| ID | Expected | Actual | KQ |
+|---|---|---|---|
+| U-K01/02 | payload chứa `tn-kiem-tra.md` + seed | có cả hai | PASS |
+| U-K03 | seed khớp `.spec/integration/CONVENTION.md` từng ký tự | khớp | PASS |
+| U-K04 | **không** lệnh nào nhúng lại CONVENTION | offenders = `[]` | PASS |
+| U-K05/06/07 | `validateConventionSeed` từ chối seed thiếu/rỗng/không dòng phiên bản | ném `CliError` cả 3 ca | PASS |
+| U-K08 | seed ngoài `commands/` và `skills/`, không phá phép đếm | bình thường | PASS |
+| U-K09 | payload không có đường ghi ngoài `.claude/**` | `[]` | PASS |
+| U-K15 | 3 lệnh trỏ **seed**, có `--nang-cap-quy-uoc`, hết "bản nhúng trong lệnh" | đủ ×3 | PASS |
+| U-K18 | README không viết cứng số lượng command/skill | `[]` | PASS |
+| TC-B01 | kiểm **thuộc tính** (payload = số trên đĩa), bỏ ngưỡng số viết cứng | bằng nhau | PASS |
+
+**Functional (CLI thật, sandbox)** — 5/5 PASS: `--dry-run` không ghi gì · `init` vào thư mục trống
+(seed khớp nguyên văn) · `init` lần 2 idempotent (marker = 1, backup = 1) · `init` lên bản cũ **giữ
+file riêng và KHÔNG đụng `.spec/`** · `init` khi thiếu seed **exit 1, không ghi gì**.
+
+> **F-K03 là bằng chứng trực tiếp cho ADR-016** (`[CRITICAL]`): bộ cài không ghi vào `.spec/` của dự
+> án đích, kể cả khi ở đó có `CONVENTION.md` phiên bản cũ hơn seed. `.spec/integration/CONVENTION.md`
+> **byte-identical** trước/sau. Ranh giới quyền ghi **không bị nới**.
+
+**Kiểm ngược (cố ý làm hỏng ⇒ phải đỏ) — 4/4 đỏ đúng như mong đợi:** sửa 1 ký tự seed · nhúng lại
+khối CONVENTION · thêm `.spec` vào `package.json > files` · thêm đường ghi ngoài `.claude/` vào
+`discoverOwnedFiles()`. U-K09 đáng chú ý: trước khi kiểm ngược nó *trông như* tautology; kiểm ngược
+chứng minh nó thật sự là hàng rào cho ADR-016.
+
+**KPI đạt:** số bản sao nguyên văn CONVENTION trong payload **4 → 1**.
+
+**Chưa phủ:** nhánh B2/B4/B5/B6 của luồng nâng cấp quy ước (cần agent chạy lệnh `/tn-*` trong dự án
+đích) — **BLOCKED**, không báo PASS giả. Nhánh B1 và luật "không ghi đè `.spec/`" đã kiểm thật.

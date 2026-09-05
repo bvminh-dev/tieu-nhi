@@ -1,3 +1,5 @@
+
+> `[i-20260905125211-phan-ra-backlog]` thay thế: bỏ số lượng command/skill viết cứng ("9 command + 7 skill") — nguồn sự thật là `resolver.discoverOwnedFiles()` auto-discover theo ADR-007, nên mọi con số viết trong tài liệu đều lệch ngay khi thêm skill. Số hiện hành xem `feature-index.md`.
 ---
 integration: i-001
 feature: cai-dat-thu-vien
@@ -12,7 +14,7 @@ updated: 2026-06-25
 # Phân Tích Requirement
 
 - **Phạm vi:** lệnh `init` (+ cờ `--dry-run`, `--force`, `--target <path>`, `--help`). `update`=chạy lại init; `uninstall`=ngoài phạm vi i-001.
-- **Hành vi cốt lõi:** copy 9 command `tn-*` + 7 skill (toàn cây) vào `.claude/` target; chèn/cập nhật **managed block** trong `CLAUDE.md` giữa marker `<!-- tieu-nhi:start --> … <!-- tieu-nhi:end -->`; backup file owned bị ghi đè; ghi manifest `.claude/.tieu-nhi.json`.
+- **Hành vi cốt lõi:** copy **toàn bộ** command `tn-*` + **toàn bộ** skill (toàn cây) vào `.claude/` target; chèn/cập nhật **managed block** trong `CLAUDE.md` giữa marker `<!-- tieu-nhi:start --> … <!-- tieu-nhi:end -->`; backup file owned bị ghi đè; ghi manifest `.claude/.tieu-nhi.json`.
 - **Điều kiện kiểm thử chính:** trạng thái `CLAUDE.md` đích (absent / no-marker / valid-marker / broken-marker); va chạm file (.claude owned / không-owned / symlink); quyền ghi; tính idempotent; an toàn đường dẫn.
 - **Giả định:** Node ≥18; target là cwd trừ khi có `--target`; asset nguồn đầy đủ (9+7) và là source of truth.
 
@@ -46,7 +48,7 @@ updated: 2026-06-25
 
 | ID | Tiền điều kiện | Bước | Dữ liệu | Kết quả mong đợi | Kỹ thuật |
 |----|----------------|------|---------|------------------|----------|
-| TC-01 | Dự án trống, không `.claude/`, không `CLAUDE.md` | Chạy `init` | — | Tạo `.claude/commands/` (9 `tn-*.md`) + `.claude/skills/` (7 skill đủ references/templates); tạo `CLAUDE.md` chứa block giữa marker; tạo `.claude/.tieu-nhi.json`; exit 0; in summary số file copy | Use Case |
+| TC-01 | Dự án trống, không `.claude/`, không `CLAUDE.md` | Chạy `init` | — | Tạo `.claude/commands/` (đủ mọi `tn-*.md` của asset) + `.claude/skills/` (đủ mọi skill, đủ references/templates); tạo `CLAUDE.md` chứa block giữa marker; tạo `.claude/.tieu-nhi.json`; exit 0; in summary số file copy | Use Case |
 | TC-02 | Đã cài (đủ file) | Chạy `init` lần 2 | — | Nội dung file `.claude/` & block CLAUDE.md **giống hệt** lần 1; block không nhân đôi; có backup mới của file bị ghi đè; exit 0 | State Transition (idempotent) |
 | TC-03 | `CLAUDE.md` tồn tại, có nội dung riêng, **không** marker | Chạy `init` | CLAUDE.md = "## Quy ước nội bộ X" | Block tieu-nhi được chèn (có marker); nội dung "X" **còn nguyên**; exit 0 | EP |
 | TC-04 | `CLAUDE.md` có marker hợp lệ + nội dung trong marker là bản cũ | Chạy `init` | Block cũ (thiếu 1 lệnh) | Nội dung giữa marker thay bằng bản mới; phần ngoài marker không đổi; không tạo cặp marker thứ 2 | State Transition |
@@ -186,7 +188,7 @@ updated: 2026-06-25
 | Hạng mục bị ảnh hưởng | Lý do | Regression Risk |
 |-----------------------|-------|-----------------|
 | Bộ command `tn-*` của chính repo nguồn | Bộ cài đọc & phát hành chính các file này; đổi cấu trúc command → bộ cài/asset lệch | `[MEDIUM]` |
-| 7 skill (references/templates) | Copy toàn cây; thêm/bớt file trong skill phải phản ánh ở whitelist/auto-discover | `[MEDIUM]` |
+| Skill (references/templates) | Copy toàn cây; thêm/bớt file trong skill phải phản ánh ở whitelist/auto-discover | `[MEDIUM]` |
 | `CLAUDE.md` repo nguồn ↔ asset block template | Hai nguồn nội dung; sửa pipeline mà quên đồng bộ template → bản cài lỗi thời | `[HIGH]` |
 | Marker đã chèn ở các dự án đã cài | Đổi định dạng marker giữa các version → cài lại có thể không nhận marker cũ | `[MEDIUM]` |
 
@@ -232,3 +234,54 @@ updated: 2026-06-25
 | Cảnh báo root | token `tieu-nhi:warn-root` | stderr | khi uid=0 |
 | Manifest | file `.claude/.tieu-nhi.json` tồn tại + field `version`,`files`,`installedAt` | filesystem | nguồn assert trạng thái |
 | Marker block | chuỗi `<!-- tieu-nhi:start -->` / `<!-- tieu-nhi:end -->` | `CLAUDE.md` | anchor parse idempotency |
+
+
+---
+
+# Bổ sung test cho PV2 — seed CONVENTION một nguồn · (i-20260905132658-kiem-tra-nhat-quan)
+
+> Delta đầy đủ (53 TC + kim tự tháp) ở `main/feature/kiem-tra-nhat-quan/test.md`. Dưới đây là phần
+> **thuộc feature này**.
+
+| ID | Tiền đề | Bước | Kết quả mong đợi | Kỹ thuật |
+|---|---|---|---|---|
+| TC-K01 | Repo nguồn | `discoverOwnedFiles()` | Danh sách chứa `.claude/tieu-nhi/CONVENTION.md` **và** `.claude/commands/tn-kiem-tra.md` | Use Case |
+| TC-K02 | Repo nguồn | So seed với `.spec/integration/CONVENTION.md` | Khớp **từng ký tự** | Equivalence |
+| TC-K03 | Repo nguồn | Quét mọi command tìm khối CONVENTION nhúng | Số embedder = **0** | Negative |
+| TC-K04 | Payload **thiếu** seed | `validateSource()` | **Ném lỗi**, exit 1, nêu tên file thiếu | Negative |
+| TC-K05 | Seed **rỗng** (0 byte) | `validateSource()` | **Ném lỗi** — "tồn tại" không đủ | BVA |
+| TC-K06 | Seed **không có dòng phiên bản** | `validateSource()` | **Ném lỗi** — mất mốc so sánh là hỏng âm thầm | Negative |
+| TC-K07 | Repo nguồn | Kiểm vị trí seed | Không dưới `commands/`, không dưới `skills/`; `validateSource()` đếm command/skill vẫn đúng | Negative |
+| TC-K08 | Repo nguồn | Duyệt mọi đường ghi planner sinh ra | Không đường nào ngoài `.claude/**` + `CLAUDE.md` | **Security** |
+| TC-K12 | Thư mục trống | `init` | Hai file mới tồn tại ở đích | Use Case |
+| TC-K13 | Đã cài | `init` lần 2 | Idempotent, có backup | Idempotency |
+| TC-K14 | Đã cài bản cũ | `init` | Bổ sung mới, **không xoá** cũ, **không đụng** `.spec/` của đích | Regression |
+| TC-K15 | Repo nguồn | Kiểm `package.json > files` + payload | Không chứa `.spec` | Negative |
+| TC-K16 | Repo nguồn | Kiểm `README.md` | **Không** viết cứng số lượng command/skill | Negative |
+| TC-K47 | Bản thể hiện phiên bản **thấp hơn** seed | Lệnh bootstrap bất kỳ | **DỪNG** + in diff + gợi ý cờ; **không** ghi đè | Negative |
+| TC-K48 | Như trên | Chạy lại **có cờ** `--nang-cap-quy-uoc` | Backup `.bak-<ts>` **trước** (nội dung = bản **CŨ**) → ghi → append `live-spec.md` | Use Case |
+| TC-K49 | Cùng phiên bản | Chạy có cờ | No-op, không backup thừa | Idempotency |
+| TC-K50 | Bản thể hiện **cao hơn** seed | Lệnh bootstrap | Cảnh báo "toolkit cũ hơn dự án"; **KHÔNG** hạ cấp | Negative |
+| TC-K51 | Bản thể hiện **thiếu dòng phiên bản** | Lệnh bootstrap | DỪNG; không ghi đè im lặng | Negative |
+| TC-K52 | Chưa có bản thể hiện | Lệnh bootstrap | Copy **nguyên văn** từ seed | Use Case |
+| TC-K53 | Đã tuỳ biến, **cùng** phiên bản | Lệnh bootstrap (không cờ) | **KHÔNG** ghi đè — tuỳ biến được bảo toàn | Regression |
+
+**Decision Table — lệnh bootstrap xử lý CONVENTION:**
+
+| Rule | Bản thể hiện tồn tại? | Có dòng phiên bản? | So với seed | Có cờ? | Hành động |
+|---|---|---|---|---|---|
+| B1 | ❌ | — | — | — | Copy nguyên văn từ seed |
+| B2 | ✅ | ❌ | — | ❌ | **DỪNG** — quy ước không xác định |
+| B3 | ✅ | ✅ | bằng | — | Tiếp tục bình thường |
+| B4 | ✅ | ✅ | seed mới hơn | ❌ | **DỪNG** + in diff + gợi ý cờ |
+| B5 | ✅ | ✅ | seed mới hơn | ✅ | Backup → ghi → `live-spec` |
+| B6 | ✅ | ✅ | seed cũ hơn | * | Cảnh báo; **không** hạ cấp |
+
+**Bốn test BẮT BUỘC kiểm ngược** (cố ý làm hỏng ⇒ phải đỏ): TC-K02 (sửa 1 ký tự seed) · TC-K03
+(nhúng lại khối) · TC-K15 (thêm `.spec` vào `files`) · TC-K08 (thêm một đường ghi ngoài `.claude/`).
+Bài học từ integration trước: test **xanh giả** cho tới khi kiểm ngược.
+
+**Dự đoán bug tiềm ẩn:**
+- `[HIGH]` Xoá khối nhúng nhưng **quên đổi test** ⇒ embedder = 0 nên test **tự pass rỗng**, lưới an toàn tắt mà bảng test vẫn xanh. TC-K03 tồn tại chính vì bug này.
+- `[MEDIUM]` Đặt seed nhầm dưới `.claude/skills/` ⇒ `validateSource()` báo "skill thiếu SKILL.md", hỏng ngay lúc cài. TC-K07.
+- `[MEDIUM]` Backup được tạo **sau** khi ghi ⇒ nội dung backup là bản **mới**, mất bản cũ. TC-K48 kiểm **nội dung** backup, không chỉ kiểm sự tồn tại.

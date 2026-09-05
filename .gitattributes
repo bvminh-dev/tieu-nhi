@@ -1,0 +1,8 @@
+# BUG-K04 (i-20260905132658-kiem-tra-nhat-quan): seed .claude/tieu-nhi/CONVENTION.md và bản
+# thể hiện .spec/integration/CONVENTION.md phải khớp NGUYÊN VĂN. Chuẩn hoá line-ending tại
+# nguồn thay vì chỉ chuẩn hoá ở chỗ so sánh — test xanh nhưng lệch byte sẽ phá mọi cơ chế
+# checksum/chữ ký payload về sau.
+* text=auto eol=lf
+*.md text eol=lf
+*.js text eol=lf
+*.json text eol=lf

@@ -34,6 +34,11 @@ updated: 2026-06-25
 | **D**oS | Backup tích lũy mỗi lần `init` → đầy đĩa | Filesystem target | Hết dung lượng | Không tự xóa nhưng tài liệu dọn; cân nhắc giới hạn/`--no-backup` sau | `[LOW]` |
 | **R** | Không rõ đã cài bản nào/khi nào → không truy vết được | Target | Khó điều tra sự cố | Manifest (version/commit, files[], installedAt) + log stdout | `[MEDIUM]` |
 | **S**poofing | Repo/tổ chức giả mạo `bvminh-dev/tieu-nhi` (fork mạo danh) | Người dùng chọn nguồn | Cài nhầm bản độc | README nêu URL chính thức; khuyến nghị pin SHA | `[MEDIUM]` |
+| **E**oP `(i-20260905132658-kiem-tra-nhat-quan)` | **Nới quyền ghi của installer sang `.spec/` "cho tiện nâng cấp quy ước"** | Jail `realpath(target)` + whitelist `.claude/` | Phá chính biện pháp giảm nhẹ Path Traversal mức CRITICAL ở trên; installer chạm được toàn bộ tài liệu dự án | **CẤM theo ADR-016** — nâng cấp quy ước là việc của **command**, không phải installer. Giữ nguyên `src/paths.js`. Cần **test canh** để không bị nới lại | `[CRITICAL]` (nếu vi phạm) |
+| **T** `(i-20260905132658-kiem-tra-nhat-quan)` | **Sửa seed CONVENTION** ⇒ đổi hợp đồng quy ước của **mọi** dự án cài về. Trước đây quy ước nằm *bên trong* command (diff to, dễ thấy); nay là file riêng ⇒ **diff nhỏ hơn, dễ lọt review hơn** | Repo tieu-nhi → dự án đích | Agent ở dự án khác làm sai quy ước, ghi sai chỗ, bỏ qua gate | Test đối chiếu seed ↔ `.spec/` của repo (ADR-021); pin `#<commit>`; review diff | `[MEDIUM]` |
+| **T** `(i-20260905132658-kiem-tra-nhat-quan)` | **Seed thiếu/rỗng trong payload** ⇒ dự án đích sinh `.spec/` **không có hợp đồng** — hỏng **âm thầm**, không có gì đỏ | Đóng gói → cài | Pipeline chạy không quy ước: không gate, không cascade, không bất biến | **ADR-017:** `validateSource()` ném lỗi nếu thiếu / rỗng / không có dòng phiên bản | `[HIGH]` |
+| **T** `(i-20260905132658-kiem-tra-nhat-quan)` | **Xoá khối nhúng mà không đổi test** ⇒ test đếm embedder = 0 nên **tự PASS rỗng** | Lưới an toàn CI | Mất khả năng phát hiện lệch quy ước **mà bảng test vẫn xanh** — nguy hiểm hơn không có test | **ADR-021:** test đảo vai — **chặn tái xuất hiện** khối nhúng + so seed ↔ `.spec/` | `[HIGH]` |
+| **T** `(i-20260905132658-kiem-tra-nhat-quan)` | **`--nang-cap-quy-uoc` ghi đè bản thể hiện đã tuỳ biến** của dự án | seed → `.spec/` dự án | Mất quy ước riêng; agent đổi hành vi ngoài ý muốn | Backup `CONVENTION.md.bak-<ts>` **trước** · in **diff** trước khi ghi · **chỉ chạy khi có cờ** · append `live-spec.md` | `[HIGH]` |
 
 # Attack Surface
 
@@ -139,6 +144,7 @@ Khắc phục: "jail" mọi ghi vào `realpath(target)`; validate `--target` là
 
 - `[MEDIUM]` (Vertical) Chạy CLI bằng `sudo`/root → file ghi thuộc root, hoặc theo symlink ghi vùng đặc quyền. *Khắc phục:* cảnh báo khi `uid==0`; không yêu cầu quyền cao; chống symlink (xem STRIDE).
 - `[HIGH]` (Gián tiếp, instruction-level) Asset bị tamper cài "chỉ dẫn" nâng quyền cho agent ở dự án đích (vd skill bảo agent chạy lệnh nguy hiểm). *Khắc phục:* nguồn tin cậy + pin SHA + review diff cập nhật + in danh sách nội dung sẽ cài.
+- `[CRITICAL]` `(i-20260905132658-kiem-tra-nhat-quan)` **(nếu vi phạm ADR-016)** Cho installer ghi `.spec/` = leo thang quyền ghi từ `.claude/` ra **toàn bộ** tài liệu dự án. Đây là rủi ro leo thang nghiêm trọng nhất do integration này đặt ra; đã chặn bằng quyết định kiến trúc, **cần test canh** để không bị nới lại về sau.
 - Role/permission/approval-delegation escalation (nghiệp vụ): **Không áp dụng**.
 
 # Security Misconfiguration Risks
@@ -180,3 +186,8 @@ Khắc phục: "jail" mọi ghi vào `realpath(target)`; validate `--target` là
 - `[Least Privilege]` Cảnh báo khi chạy bằng root/sudo; không yêu cầu quyền cao.
 - `[Audit/IR · long-term]` Manifest lưu lịch sử cài (version/commit/timestamp/files[]); nền cho `uninstall`/rollback ở integration sau; gợi ý `.gitignore` backup.
 - `[Hardening · tùy chọn]` Kiểm tra (test) chặn secret lọt vào asset phát hành; cân nhắc checksum asset.
+- `[Quick-win · EoP]` `(i-20260905132658-kiem-tra-nhat-quan)` **Test canh ranh giới ghi**: planner/resolver không được sinh đường ghi nào ngoài `.claude/**` + `CLAUDE.md`. Chốt bằng test, không chỉ bằng ADR.
+- `[Quick-win · Tampering]` `(i-20260905132658-kiem-tra-nhat-quan)` **ADR-017** — `validateSource()` ném lỗi khi seed CONVENTION thiếu/rỗng/không có dòng phiên bản: bắt lỗi **lúc cài**, không để hỏng âm thầm lúc dùng.
+- `[Quick-win · Misconfig]` `(i-20260905132658-kiem-tra-nhat-quan)` **ADR-021** — test phải **chặn tái xuất hiện** khối nhúng, không chỉ so sánh nội dung. *Test xanh giả nguy hiểm hơn không có test.*
+- `[Quick-win · Tampering]` `(i-20260905132658-kiem-tra-nhat-quan)` **`--nang-cap-quy-uoc` bốn bước, không bỏ bước**: backup → in diff → chờ cờ tường minh → ghi + append `live-spec.md`.
+- `[Supply-chain · long-term]` `(i-20260905132658-kiem-tra-nhat-quan)` Cân nhắc **checksum/chữ ký** cho payload — PV2 làm bề mặt supply chain "phẳng" hơn (sửa 1 file nhỏ thay vì 3 command), đây là cái giá của maintainability và cần bù lại.

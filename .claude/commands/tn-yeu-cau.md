@@ -1,6 +1,6 @@
 ---
 description: "Bước 1 (BA): phân tích yêu cầu, hỏi làm rõ, tạo <id> + frd.md, cascade lên main/"
-argument-hint: "\"<mô tả yêu cầu/tính năng mới>\""
+argument-hint: "\"<mô tả yêu cầu>\" hoặc --stories S-<ts>-<slug>,... [--nang-cap-quy-uoc]"
 ---
 
 Bạn đang chạy **`/tn-yeu-cau`** — bước 1 (Phân tích nghiệp vụ) của pipeline tài liệu-trước.
@@ -10,12 +10,32 @@ Yêu cầu cần phân tích: **$ARGUMENTS**
 ## 0. Chuẩn bị
 - Lấy ngày hiện tại: `date +%F` (Bash).
 - **Lấy timestamp cho ID:** chạy `date +%Y%m%d%H%M%S` (Bash) → lưu là `<ts>` (dùng ghép ID ở mục 1). Timestamp tới giây đảm bảo ID **duy nhất kể cả khi phát triển song song trên nhiều branch**.
-- **Bootstrap nếu thiếu:** tạo `.spec/main/feature/`, `.spec/integration/`. Nếu `.spec/integration/CONVENTION.md` chưa có → tạo với CHÍNH XÁC khối "NỘI DUNG CONVENTION.md" ở cuối lệnh; nếu `.spec/integration/registry.md` chưa có → tạo với khối "NỘI DUNG registry.md khởi tạo".
+- **Bootstrap + kiểm phiên bản quy ước:** tạo `.spec/main/feature/`, `.spec/integration/`, rồi chạy **Thủ tục Bootstrap & Kiểm phiên bản quy ước** ở cuối lệnh này.
 - Đọc `.spec/integration/CONVENTION.md` và tuân thủ.
 
 ## 1. Hiểu hệ thống hiện có (để hỏi đúng)
 - Đọc `.spec/main/feature-index.md` và các `.spec/main/feature/<slug>/frd.md` liên quan để biết hệ thống ĐÃ có gì.
+
+### 1a. Nếu `$ARGUMENTS` có `--stories S-...,S-...` (chọn từ backlog)
+- Đọc `.spec/main/backlog.md` **và `.spec/main/backlog-archive.md`** (nếu có) — tập story = **HỢP** của hai file cộng bảng tombstone (CONVENTION mục 10.1). Bỏ sót archive ⇒ story đã archive bị báo nhầm là *"không tồn tại"*. Với **mỗi** story ID được chỉ định, kiểm tra:
+  - Story **tồn tại**; nếu không → DỪNG, in danh sách story `ready` hiện có.
+  - Trạng thái là `ready`. Thông báo lỗi phải **phân biệt đúng 4 ca** (gộp thành một câu chung là lỗi trải nghiệm):
+    | Ca | Thông báo |
+    |---|---|
+    | **Sai định dạng ID** (không khớp `S-<yyyyMMddHHmmss>-<slug-story>`) | Báo sai định dạng + in dạng đúng — **không** báo "không tồn tại" |
+    | **Không tồn tại** | DỪNG, in danh sách story `ready` hiện có |
+    | **`draft`** | **TỪ CHỐI**, in rõ điều kiện **DoR** còn thiếu, gợi ý `/tn-backlog` refine |
+    | **`blocked`** | **TỪ CHỐI**, in **lý do chặn + yếu tố chờ** lấy từ ô trạng thái — người dùng cần biết đang chờ *cái gì*, không chỉ "không hợp lệ" |
+    | **đã archive** (tìm thấy trong `backlog-archive.md` hoặc bảng tombstone) | DỪNG, báo *"story đã `done` và được archive ở `<id>`"* — **không** báo "không tồn tại" |
+  - Story `in-integration`/`done`/`dropped` → DỪNG, báo `<id>` đang/đã xử lý nó.
+  - Danh sách có **bất kỳ** story không hợp lệ → **TỪ CHỐI TOÀN BỘ**, không xử lý một phần (tránh trạng thái nửa vời).
+  - Mọi story thuộc **cùng một feature**. Nếu khác feature → cảnh báo `[HIGH]` (cascade phải fan-out, CONVENTION mục 5.6) và **hỏi người dùng xác nhận** trước khi đi tiếp; mặc định là tách thành nhiều integration.
+- `<slug>` = feature của các story đó (**không** tự đặt slug mới).
+- Phạm vi FRD = **đúng** các story được chọn. Story khác trong cùng feature **không** được kéo vào — ghi rõ ở mục *Tóm Tắt Tính Năng* là ngoài phạm vi lần này.
+
+### 1b. Nếu không chỉ định story (chế độ mô tả tự do — như cũ)
 - Xác định đây là **tính năng mới** hay **thay đổi tính năng đã có**; chọn `<slug>` kebab-case không dấu phù hợp (tái dùng slug cũ nếu là thay đổi).
+- Nếu `.spec/main/backlog.md` **tồn tại**: đối chiếu yêu cầu với **cả `backlog.md` và `backlog-archive.md`**. Nếu yêu cầu đã có story tương ứng → dùng story đó (quay lại 1a). Nếu story tương ứng **đã `done` và đã archive** → báo cho người dùng biết việc này đã làm ở `<id>` nào và hỏi xác nhận trước khi làm lại. Nếu chưa có ở đâu cả → tiếp tục bình thường, và ở mục 5 **bổ sung** story tương ứng (ID `S-<yyyyMMddHHmmss>-<slug-story>`) vào backlog để không bị lệch trạng thái.
 - **Tạo ID integration:** ghép `<id>` = `i-<ts>-<slug>` (vd `i-20260706143022-cai-dat-thu-vien`) — **KHÔNG dùng số thứ tự tăng dần** (dễ trùng khi merge nhiều branch). Tạo thư mục `.spec/integration/<id>/`.
 
 ## 2. Phân tích nghiệp vụ
@@ -29,94 +49,43 @@ Yêu cầu cần phân tích: **$ARGUMENTS**
 
 ## 4. Ghi `frd.md` (delta)
 - Ghi `.spec/integration/<id>/frd.md` theo **template 19 mục** của skill `phan-tich-nghiep-vu` (giữ đủ mục; mục trống ghi "Không phát hiện").
-- Thêm frontmatter (CONVENTION mục 3): `stage: frd`. Đặt `status: approved, open_questions: 0` chỉ khi mọi câu hỏi chặn đã giải quyết; nếu còn → `status: needs-clarification` + `open_questions: <n>` và **dừng**, báo người dùng phần còn thiếu.
+- Thêm frontmatter (CONVENTION mục 3): `stage: frd`, và `backlog_items: [<các story ID đã chọn>]` (rỗng `[]` nếu không dùng backlog). **Mọi doc sau `frd` trong `<id>` phải copy nguyên trường này** (CONVENTION mục 3) — bước 7 đọc nó từ `frd.md` để đóng story. Đặt `status: approved, open_questions: 0` chỉ khi mọi câu hỏi chặn đã giải quyết; nếu còn → `status: needs-clarification` + `open_questions: <n>` và **dừng**, báo người dùng phần còn thiếu.
+- Nếu có story: mỗi story được chọn phải map được về ít nhất một mục trong FRD (tiêu chí chấp nhận của story → luồng/rule/validation). Story không map được ⇒ FRD chia thiếu.
 
 ## 5. Cascade + ghi nhận
 - Cascade (MERGE theo CONVENTION mục 5): `frd.md` → `.spec/main/feature/<slug>/frd.md`, và cập nhật/thêm dòng tính năng trong `.spec/main/feature-index.md`.
+- **Cập nhật backlog** (nếu `.spec/main/backlog.md` tồn tại — CONVENTION mục 10):
+  - Story đã chọn: `ready` → `in-integration`, ghi `<id>` vào cột **Integration**.
+  - Chế độ mô tả tự do mà backlog chưa có story tương ứng → **thêm** story mới (ID kế tiếp trong feature, trạng thái `in-integration`, cột Integration = `<id>`), để backlog không trôi khỏi thực tế.
+  - Append nhật ký vào mục 10 của `backlog.md`.
+  - Chỉ làm khi `status: approved`; nếu FRD dừng ở `needs-clarification` thì **giữ nguyên** trạng thái story.
 - Append `live-spec.md` (CONVENTION mục 6) ở cả `<id>/live-spec.md` và `.spec/main/live-spec.md`.
 - Cập nhật `registry.md`: thêm/cập nhật dòng <id>, ô `frd` = `approved`/`needs-clarification`.
-- Báo người dùng: <id>, slug, trạng thái, các open question (nếu có), và bước kế tiếp `/tn-thiet-ke <id>`.
+- Báo người dùng: <id>, slug, story đã gắn, trạng thái, các open question (nếu có), và bước kế tiếp `/tn-thiet-ke <id>`.
 
 ---
 
-### NỘI DUNG CONVENTION.md (ghi nguyên văn vào `.spec/integration/CONVENTION.md`)
+### Thủ tục Bootstrap & Kiểm phiên bản quy ước (BẮT BUỘC, chạy ở mục 0)
 
-```markdown
-# CONVENTION — Pipeline tài liệu-trước (.spec)
+> Nguồn duy nhất của quy ước là **file seed `.claude/tieu-nhi/CONVENTION.md`** (được cài cùng lệnh này).
+> **KHÔNG** nhúng lại nguyên văn CONVENTION vào file lệnh — nhân bản là nợ kỹ thuật đã trả.
 
-> "Hợp đồng" dùng chung cho mọi lệnh `/tn-*`. Mọi lệnh PHẢI đọc file này trước khi chạy.
-> KHÔNG sửa bằng tay trừ khi cố ý đổi quy ước cho toàn hệ thống.
+1. Đọc seed `.claude/tieu-nhi/CONVENTION.md`. **Không tìm thấy** → DỪNG, báo: *"Thiếu seed quy ước —
+   cài lại bằng `npx github:bvminh-dev/tieu-nhi init`"*. Tuyệt đối **không** im lặng bỏ qua bootstrap.
+2. Đọc bản thể hiện `.spec/integration/CONVENTION.md` rồi xử lý theo đúng bảng:
 
-## 1. Cấu trúc
-.spec/
-  main/                # trạng thái hợp nhất, hiện hành — copy .spec/main là clone tri thức hệ thống
-    feature-index.md · sad.md · security.md · live-spec.md
-    feature/<slug>/{frd,tech,security,test,report,live-spec}.md
-  integration/         # mỗi thay đổi = 1 thư mục <id> = i-<yyyyMMddHHmmss>-<slug> (delta, BẤT BIẾN sau approved)
-    registry.md · CONVENTION.md (file này)
-    <id>/{frd,tech,security,test,plan,report,live-spec,bugfix}.md
+| Bản thể hiện | Dòng phiên bản | So với seed | Cờ `--nang-cap-quy-uoc` | Hành động |
+|---|---|---|---|---|
+| chưa có | — | — | — | Copy **nguyên văn** seed sang `.spec/integration/CONVENTION.md` |
+| có | **thiếu** | — | không | **DỪNG** — quy ước không xác định, không ghi đè im lặng |
+| có | có | bằng | — | Tiếp tục bình thường (**không** ghi đè, dự án có thể đã tùy biến) |
+| có | có | seed **mới hơn** | không | **DỪNG** + in **diff** + gợi ý chạy lại với `--nang-cap-quy-uoc` |
+| có | có | seed **mới hơn** | **có** | (1) backup `CONVENTION.md.bak-<ts>` **TRƯỚC** → (2) ghi bản mới → (3) append `live-spec.md` |
+| có | có | seed **cũ hơn** | bất kỳ | Cảnh báo *"toolkit cũ hơn dự án"*, **KHÔNG** hạ cấp |
 
-## 2. Khái niệm
-- <id> = ID một thay đổi/yêu cầu, dạng `i-<yyyyMMddHHmmss>-<slug>` (xem mục 8); tài liệu trong <id> là DELTA, không sửa sau khi approved.
-- main/ = trạng thái hợp nhất hiện hành — đọc để biết "hệ thống đang có gì".
-- cascade = sau khi ghi delta ở <id> thì MERGE lên main/ (mục 5).
-- <slug> = kebab-case không dấu, ổn định. Một <id> gắn đúng 1 tính năng.
-
-## 3. Frontmatter bắt buộc (frd/tech/security/test/plan/report)
----
-integration: <id>
-feature: <slug>
-stage: frd          # frd|tech|security|test|plan|report
-status: draft       # draft | needs-clarification | approved   (baseline cho i-000)
-open_questions: 0   # số câu hỏi CHẶN còn lại
-updated: YYYY-MM-DD
----
-
-## 4. Gate
-Thứ tự: [khoi-tao(0, brownfield)] -> yeu-cau(frd) -> thiet-ke(tech) -> bao-mat(security) -> kiem-thu(test) -> ke-hoach(plan) -> code -> bao-cao(report) -> review.
-- Trước mỗi bước, đọc doc của bước NGAY TRƯỚC trong cùng <id>.
-- Nếu upstream status != approved HOẶC open_questions > 0 -> DỪNG: in câu hỏi/việc thiếu, yêu cầu người dùng giải quyết hoặc chấp nhận giả định tường minh. KHÔNG tự đi tiếp.
-- GATE CỨNG /tn-code: chặn nếu BẤT KỲ doc nào trong {frd,tech,security,test,plan} của <id> chưa approved hoặc open_questions > 0.
-
-## 5. Cascade = MERGE (không ghi đè mù, không append mù)
-1. File main đích chưa có -> tạo từ delta (giữ đúng section & thứ tự template).
-2. Đã có -> MERGE: cập nhật section đổi; thêm mục mới; nội dung bị thay thế thì sửa và ghi chú "> [<id>] thay thế: ..." nếu quan trọng.
-3. Giữ nguyên bộ section & thứ tự template skill tương ứng.
-4. Mục/hàng quan trọng gắn dấu vết nguồn "(<id>)".
-5. <id> BẤT BIẾN — chỉ sửa bản hợp nhất ở main.
-Bản đồ:
-- frd -> main/feature/<slug>/frd.md + cập nhật main/feature-index.md
-- tech -> main/feature/<slug>/tech.md + main/sad.md
-- security -> main/feature/<slug>/security.md + main/security.md
-- test -> main/feature/<slug>/test.md
-- report -> main/feature/<slug>/report.md
-- live-spec -> main/feature/<slug>/live-spec.md + main/live-spec.md (rút gọn)
-- plan -> KHÔNG cascade (chỉ ở <id>)
-
-## 6. live-spec.md — nhật ký as-built (append xuống cuối)
-## [YYYY-MM-DD] /tn-<lệnh> (<id>)
-- Skill dùng: ...
-- Việc đã làm: ...
-- Quyết định/giả định: ...
-- Lệch so với plan/spec: ...
-- Kết quả test/locator/bug: ...
-
-## 7. E2E Locators & test mô tả-bằng-lời
-- test.md có section "E2E Locators": (Element/Mục đích -> data-testid đề xuất -> ghi chú).
-- Ưu tiên data-testid ổn định; tránh selector theo text/vị trí.
-- Test case mô tả bằng lời: Bước / Dữ liệu vào / Kết quả mong đợi. KHÔNG sinh code Playwright/Cypress.
-- Back-prop: /tn-code tạo/đổi locator khác đề xuất -> cập nhật ngược test.md (+ cascade).
-
-## 8. Registry & ID integration
-Bảng registry.md: | ID | tính năng | loại | frd | tech | security | test | plan | code | report | review | ngày |
-- ID integration = `i-<yyyyMMddHHmmss>-<slug>` (timestamp tới giây theo giờ máy: `date +%Y%m%d%H%M%S`, + slug tính năng), vd `i-20260706143022-cai-dat-thu-vien`. Sinh 1 lần lúc tạo integration, BẤT BIẾN.
-- Timestamp tới giây ⇒ ID **duy nhất kể cả khi phát triển song song trên nhiều branch**; KHÔNG dùng số thứ tự tăng dần (tránh trùng số khi merge/cascade lên main).
-- `i-000` = mã DÀNH RIÊNG cho baseline brownfield (nếu có), không có thư mục delta. ID cũ dạng `i-001…` tạo trước khi đổi quy ước vẫn giữ nguyên (bất biến).
-- Mỗi lệnh cập nhật ô stage tương ứng (vd: draft/approved/done).
-
-## 9. Mức rủi ro
-CRITICAL | HIGH | MEDIUM | LOW (theo thang từng skill). Mục không phát hiện -> ghi "Không phát hiện" (giữ section).
-```
+3. Backup phải tạo **trước** khi ghi và nội dung backup là bản **CŨ** — tạo sau là mất bản cũ.
+4. Nếu `.spec/integration/registry.md` chưa có → tạo với khối "NỘI DUNG registry.md khởi tạo" ở cuối lệnh.
+5. Đọc bản thể hiện và **tuân thủ** nó cho phần còn lại của lệnh.
 
 ### NỘI DUNG registry.md khởi tạo (nếu chưa có)
 

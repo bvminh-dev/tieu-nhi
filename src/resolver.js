@@ -14,6 +14,11 @@ const PKG_ROOT = path.resolve(__dirname, '..');
 const ASSET_CLAUDE = path.join(PKG_ROOT, '.claude');
 const BLOCK_TEMPLATE = path.join(PKG_ROOT, 'assets', 'claude-block.md');
 
+// ADR-014 (i-20260905132658-kiem-tra-nhat-quan): seed CONVENTION là NGUỒN DUY NHẤT của quy ước
+// trong payload. Đặt NGOÀI commands/ (tránh thành slash-command rác) và NGOÀI skills/ (tránh bị
+// đếm là skill thiếu SKILL.md). Được discoverOwnedFiles() nhặt tự động theo ADR-007.
+const CONVENTION_SEED_REL = '.claude/tieu-nhi/CONVENTION.md';
+
 // BUG-001 (i-001): ignore-list — KHÔNG phân phối rác OS & artifact runtime của tieu-nhi.
 // Lý do: dev trên macOS sinh .DS_Store; self-hosting (frd A4) tạo .tieu-nhi.json/.tieu-nhi-backup
 // trong .claude/ → nếu không lọc sẽ phân phối ngược, ghi đè manifest/backup của dự án đích.
@@ -67,7 +72,46 @@ function validateSource(ownedFiles) {
       throw new CliError(`Skill "${skill}" thiếu SKILL.md (asset nguồn không toàn vẹn)`, 1);
     }
   }
+  validateConventionSeed(ownedFiles);
   return { commands: commands.length, skills: skillDirs.size };
+}
+
+// ADR-017: seed CONVENTION phải TỒN TẠI, KHÔNG RỖNG, có DÒNG TIÊU ĐỀ và có DÒNG PHIÊN BẢN.
+// Lý do kiểm cả nội dung chứ không chỉ sự tồn tại: seed thiếu/rỗng/mất dòng phiên bản thì dự án
+// đích vẫn cài được nhưng sinh ra `.spec/` KHÔNG CÓ HỢP ĐỒNG — hỏng âm thầm, không có gì đỏ.
+// Mất dòng phiên bản còn tắt luôn cơ chế kiểm phiên bản quy ước (CONVENTION mục 11).
+function validateConventionSeed(ownedFiles) {
+  if (!ownedFiles.includes(CONVENTION_SEED_REL)) {
+    throw new CliError(
+      `Asset nguồn thiếu seed quy ước: ${CONVENTION_SEED_REL} (đóng gói lỗi — dự án đích sẽ không có CONVENTION)`,
+      1
+    );
+  }
+  // BUG-K05: `ownedFiles` là ảnh chụp từ trước — file có thể đã bị xoá/khoá giữa discover và
+  // validate (TOCTOU). Không bọc thì người dùng nhận stack trace ENOENT/EACCES thô thay vì
+  // thông báo có exit code chuẩn. Mọi I/O trong src/ phải kết thúc bằng CliError.
+  let raw;
+  try {
+    raw = fs.readFileSync(assetAbs(CONVENTION_SEED_REL), 'utf8');
+  } catch (e) {
+    throw new CliError(
+      `Không đọc được seed quy ước ${CONVENTION_SEED_REL}: ${e && e.code ? e.code : e} — cài lại bằng "npx github:bvminh-dev/tieu-nhi init"`,
+      1
+    );
+  }
+  if (raw.trim().length === 0) {
+    throw new CliError(`Seed quy ước rỗng: ${CONVENTION_SEED_REL} — "tồn tại" là chưa đủ`, 1);
+  }
+  if (!/^#\s*CONVENTION\b/m.test(raw)) {
+    throw new CliError(`Seed quy ước thiếu dòng tiêu đề "# CONVENTION": ${CONVENTION_SEED_REL}`, 1);
+  }
+  if (!/Phiên bản quy ước:\s*\d+/.test(raw)) {
+    throw new CliError(
+      `Seed quy ước thiếu dòng "Phiên bản quy ước: <n>": ${CONVENTION_SEED_REL} — mất mốc so sánh, cơ chế kiểm phiên bản sẽ tắt trong im lặng`,
+      1
+    );
+  }
+  return true;
 }
 
 function readBlockTemplate() {
@@ -82,8 +126,10 @@ module.exports = {
   PKG_ROOT,
   ASSET_CLAUDE,
   BLOCK_TEMPLATE,
+  CONVENTION_SEED_REL,
   discoverOwnedFiles,
   validateSource,
+  validateConventionSeed,
   readBlockTemplate,
   assetAbs,
 };

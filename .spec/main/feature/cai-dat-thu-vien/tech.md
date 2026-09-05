@@ -1,3 +1,5 @@
+
+> `[i-20260905125211-phan-ra-backlog]` thay thế: bỏ số lượng command/skill viết cứng ("9 command + 7 skill") — nguồn sự thật là `resolver.discoverOwnedFiles()` auto-discover theo ADR-007, nên mọi con số viết trong tài liệu đều lệch ngay khi thêm skill. Số hiện hành xem `feature-index.md`.
 ---
 integration: i-001
 feature: cai-dat-thu-vien
@@ -94,7 +96,7 @@ Một context kỹ thuật duy nhất: **Installer**. Quan hệ với "thế gi�
 | Data Item | Owner | Master System | Consumer System | Quyền sửa | Vấn đề |
 |-----------|-------|---------------|-----------------|-----------|--------|
 | `.claude/commands/tn-*.md` | tieu-nhi | Packaged asset | Target project | CLI ghi đè (owned) | — |
-| `.claude/skills/**` (7 skill) | tieu-nhi | Packaged asset | Target project | CLI ghi đè (owned) | `[HIGH]` phải khớp whitelist |
+| `.claude/skills/**` (toàn bộ skill trong asset) | tieu-nhi | Packaged asset | Target project | CLI ghi đè (owned) | `[HIGH]` phải khớp whitelist |
 | Managed block trong `CLAUDE.md` | tieu-nhi | Asset block template | Target project | CLI cập nhật (chỉ vùng marker) | `[CRITICAL]` không chạm ngoài marker |
 | Phần `CLAUDE.md` ngoài marker | **Target project** | Target project | — | **CLI KHÔNG được sửa** | `[CRITICAL]` |
 | File `.claude/` khác (user tự tạo) | Target project | Target project | — | **CLI KHÔNG đụng** | `[HIGH]` |
@@ -221,9 +223,13 @@ Không có HTTP API. "API" = **giao diện dòng lệnh (CLI contract)**:
 | ADR-004 | **Asset template riêng** cho managed block (vd `assets/claude-block.md`), tách khỏi CLAUDE.md dev của repo | CLAUDE.md repo chứa phần Rules per-project, không nên phát tán nguyên si | Inject nguyên CLAUDE.md repo | Phải đồng bộ template ↔ pipeline | Có test đồng bộ; nguồn block rõ ràng |
 | ADR-005 | **Marker idempotent** `<!-- tieu-nhi:start/end -->` + **fail-safe** (abort nếu hỏng) | Không phá nội dung CLAUDE.md đích; cài lại sạch | Append / ghi đè toàn bộ | Logic merge phức tạp hơn | An toàn dữ liệu (CRITICAL) |
 | ADR-006 | **Backup theo timestamp** `.claude/.tieu-nhi-backup/<ts>/` trước ghi đè owned | Khôi phục được; không nuốt backup cũ | Ghi đè không backup | Tốn đĩa | Gợi ý `.gitignore`; dọn thủ công |
-| ADR-007 | **Whitelist owned files** (9 command + 7 skill, auto-discover từ asset) làm điều kiện backup+ghi đè | Không đụng file user trùng tên ngẫu nhiên | Ghi đè mọi file trùng | Thêm skill phải nằm trong asset | Ranh giới ownership rõ |
+| ADR-007 | **Whitelist owned files** (auto-discover từ asset, KHÔNG viết cứng số lượng) làm điều kiện backup+ghi đè | Không đụng file user trùng tên ngẫu nhiên | Ghi đè mọi file trùng | Thêm skill phải nằm trong asset | Ranh giới ownership rõ |
 | ADR-008 | **Manifest** `.claude/.tieu-nhi.json` (version/commit, files[], installedAt) | Hỗ trợ status/update/uninstall + audit | Không lưu trạng thái | Thêm 1 file quản lý | Nền tảng cho integration sau |
 | ADR-009 | **Ghi nguyên tử** (ghi temp rồi rename) cho mỗi file | Tránh file hỏng khi bị ngắt | Ghi trực tiếp | Phức tạp nhẹ | Bền vững với gián đoạn |
+| **ADR-014** `(i-20260905132658-kiem-tra-nhat-quan)` | **Seed CONVENTION tại `.claude/tieu-nhi/CONVENTION.md`** — nguồn duy nhất; 3 khối nhúng bị **xoá hẳn** | Dưới `.claude/` ⇒ `discoverOwnedFiles()` tự nhặt (ADR-007), **không sửa** logic phân phối; **ngoài** `commands/` và `skills/` ⇒ không thành slash-command rác và không làm `validateSource()` đếm nhầm skill dir thiếu `SKILL.md` | `.claude/skills/_shared/` (vỡ `validateSource`) · `.claude/commands/_convention.md` (thành lệnh rác) · `assets/` (**không** được copy sang dự án đích) | Thêm một thư mục mới trong payload | Bản sao nguyên văn trong payload **4 → 1** |
+| **ADR-016** `(i-20260905132658-kiem-tra-nhat-quan)` | **Mốc kiểm phiên bản quy ước đổi sang seed; nâng cấp bằng cờ `--nang-cap-quy-uoc` trên 3 lệnh bootstrap** (backup → in diff → ghi → append `live-spec.md`) | Xoá khối nhúng ⇒ mốc so sánh cũ ("bản nhúng trong lệnh") biến mất, lá chắn **ngừng hoạt động trong im lặng**; installer **KHÔNG được** ghi `.spec/` vì đó là ranh giới giảm nhẹ Path Traversal mức CRITICAL của i-001 | Để installer ghi `.spec/` (**cấm**) · lệnh riêng `/tn-quy-uoc` · bỏ kiểm phiên bản | Cờ lặp ở 3 lệnh | Lá chắn phiên bản tiếp tục hoạt động; bản tuỳ biến không bị ghi đè im lặng |
+| **ADR-017** `(i-20260905132658-kiem-tra-nhat-quan)` | **`validateSource()` bắt buộc có seed + kiểm nội dung tối thiểu** (không rỗng · có tiêu đề · **có dòng phiên bản**) | Seed thiếu/rỗng ⇒ dự án đích sinh `.spec/` **không có hợp đồng**, hỏng **âm thầm** — không có gì đỏ | Chỉ kiểm tồn tại · không kiểm gì | Thêm vài dòng vào resolver | Hỏng đóng gói bị bắt **lúc cài**, không phải lúc dùng |
+| **ADR-021** `(i-20260905132658-kiem-tra-nhat-quan)` | **Test đổi vai:** (a) seed ↔ `.spec/integration/CONVENTION.md` của repo phải khớp; (b) **KHÔNG command nào được chứa khối CONVENTION nhúng** | Test cũ đếm embedder ≥ 3; sau khi xoá khối nhúng số embedder = 0 ⇒ **test tự pass rỗng**, lưới an toàn biến mất mà không ai biết | Giữ test cũ (pass giả) · xoá test (mất lưới) | Phải viết lại test | Lưới an toàn đảo chiều đúng hướng: từ "4 bản khớp nhau" sang "chỉ được có 1 bản" |
 | ADR-010 | i-001 chỉ giao **`init`** (+`--dry-run`/`--force`/`--target`); `update`=chạy lại init; `uninstall`=integration sau | Thu hẹp phạm vi, giao giá trị sớm | Làm hết một lần | Thiếu uninstall ngay | Manifest đã chừa đường mở rộng |
 
 # Quality Attribute Assessment

@@ -25,5 +25,6 @@ Integration: **$ARGUMENTS**. Nếu rỗng → đọc `.spec/integration/registry
 - Ghi `.spec/integration/<id>/report.md` theo `templates/report-template.md` của skill `chay-kiem-thu` (frontmatter `stage: report`).
 - Nếu phát hiện locator thực tế khác `test.md` → ghi mục back-prop và **cập nhật ngược** `test.md` (+ cascade) như CONVENTION mục 7.
 - Cascade (MERGE, mục 5): `report.md` → `.spec/main/feature/<slug>/report.md`.
+- **Đóng story trong backlog** (nếu `.spec/main/backlog.md` tồn tại và **`<id>/frd.md`** có `backlog_items` không rỗng — CONVENTION mục 3 & 10; đọc từ `frd.md`, **KHÔNG** đọc từ `report.md` hay doc trung gian): mỗi story của <id> chuyển `in-integration` → `done` **chỉ khi** test của nó PASS. Còn FAIL/BLOCKED → **giữ nguyên** `in-integration` và ghi lý do vào nhật ký mục 10 của `backlog.md`. Không bao giờ đánh `done` cho story chưa có test PASS.
 - Append `live-spec.md` (<id>/ và .spec/main/): số PASS/FAIL/BLOCKED, defect chính. Cập nhật `registry.md` ô `report`.
 - Báo người dùng: tóm tắt PASS/FAIL/BLOCKED, defect mức cao, và bước kế `/tn-review <id>`.
